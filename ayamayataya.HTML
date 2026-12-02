@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gelato Bloom | Receptencalculator</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        background: #fff8f5;
+        color: #49363b;
+    }
+
+    header {
+        background: #d77c91;
+        color: white;
+        padding: 30px;
+        text-align: center;
+    }
+
+    header h1 {
+        font-size: 35px;
+        margin-bottom: 10px;
+    }
+
+    header p {
+        font-size: 16px;
+    }
+
+    .container {
+        max-width: 1100px;
+        margin: 45px auto;
+        padding: 20px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+    }
+
+    .card {
+        background: white;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.07);
+    }
+
+    h2 {
+        color: #bd647c;
+        margin-bottom: 25px;
+    }
+
+    label {
+        display: block;
+        margin-top: 17px;
+        margin-bottom: 8px;
+        font-weight: bold;
+    }
+
+    input {
+        width: 100%;
+        padding: 13px;
+        border: 1px solid #e3cbd1;
+        border-radius: 10px;
+        font-size: 16px;
+    }
+
+    input:focus {
+        outline: 2px solid #d77c91;
+    }
+
+    button {
+        width: 100%;
+        padding: 16px;
+        margin-top: 30px;
+        background: #d77c91;
+        border: none;
+        border-radius: 12px;
+        color: white;
+        font-size: 17px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #b85d75;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+    }
+
+    th {
+        background: #d77c91;
+        color: white;
+        padding: 14px;
+        text-align: left;
+    }
+
+    td {
+        padding: 13px;
+        border-bottom: 1px solid #eee;
+    }
+
+    td:last-child,
+    th:last-child {
+        text-align: right;
+    }
+
+    tr:last-child {
+        font-weight: bold;
+        background: #fff0f3;
+    }
+
+    .message {
+        margin-top: 20px;
+        padding: 15px;
+        border-radius: 10px;
+        line-height: 1.6;
+        background: #fff0f3;
+    }
+
+    .error {
+        background: #ffe4e4;
+        color: #9a2222;
+    }
+
+    .success {
+        background: #e8f7ed;
+        color: #246b3c;
+    }
+
+    .info {
+        margin-top: 20px;
+        font-size: 13px;
+        line-height: 1.6;
+        color: #75646a;
+    }
+
+    footer {
+        text-align: center;
+        padding: 25px;
+        background: #d77c91;
+        color: white;
+        margin-top: 40px;
+    }
+
+    @media (max-width: 800px) {
+        .container {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🍦 Gelato Bloom</h1>
+    <p>Professionele receptencalculator voor ambachtelijk ijs</p>
+</header>
+
+<main class="container">
+
+    <!-- INVOER -->
+
+    <div class="card">
+
+        <h2>🧮 Stel je ijsrecept samen</h2>
+
+        <p>Vul de gewenste samenstelling in voor 1000 gram ijs.</p>
+
+        <label for="suiker">Suiker (%)</label>
+        <input type="number" id="suiker"
+               value="18" min="0" max="100" step="0.1">
+
+        <label for="vet">Vet (%)</label>
+        <input type="number" id="vet"
+               value="8" min="0" max="100" step="0.1">
+
+        <label for="vvmb">VVMB (%)</label>
+        <input type="number" id="vvmb"
+               value="10" min="0" max="100" step="0.1">
+
+        <label for="droog">Overige droge stof (%)</label>
+        <input type="number" id="droog"
+               value="0.5" min="0" max="100" step="0.1">
+
+        <label for="pod">Gewenste POD</label>
+        <input type="number" id="pod"
+               value="160" min="0" step="1">
+
+        <label for="pac">Gewenste PAC</label>
+        <input type="number" id="pac"
+               value="250" min="0" step="1">
+
+        <button onclick="berekenRecept()">
+            🍨 Bereken mijn recept
+        </button>
+
+    </div>
+
+    <!-- RESULTAAT -->
+
+    <div class="card">
+
+        <h2>📋 Jouw ijsrecept</h2>
+
+        <p>Benodigde ingrediënten voor 1000 gram ijs.</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Ingrediënt</th>
+                    <th>Hoeveelheid</th>
+                </tr>
+            </thead>
+
+            <tbody id="resultaten">
+                <tr><td>Volle melk</td><td>—</td></tr>
+                <tr><td>Room (35%)</td><td>—</td></tr>
+                <tr><td>Magere melkpoeder</td><td>—</td></tr>
+                <tr><td>Suiker</td><td>—</td></tr>
+                <tr><td>Dextrose</td><td>—</td></tr>
+                <tr><td>Glucosepoeder</td><td>—</td></tr>
+                <tr><td>Bindmiddel</td><td>—</td></tr>
+                <tr><td>TOTAAL</td><td>—</td></tr>
+            </tbody>
+        </table>
+
+        <div class="message" id="melding">
+            Vul de waarden in en klik op 'Bereken mijn recept'.
+        </div>
+
+        <p class="info">
+            Het bindmiddel staat vast op 5 gram.
+            De berekening is een voorlopig model op basis
+            van de lesgegevens en moet nog gevalideerd worden.
+        </p>
+
+    </div>
+
+</main>
+
+<footer>
+    <p>© 2026 Gelato Bloom | STEM-project 6BCW</p>
+</footer>
+
+<script>
+
+/*
+VOORLOPIG REKENMODEL
+
+De samenstellingen hieronder zijn gebaseerd op de
+voorbeelden uit de les, met enkele aannames.
+
+Suiker wordt hier geïnterpreteerd als toegevoegde
+suikerstoffen, exclusief lactose.
+
+POD en PAC worden berekend op basis van de
+toegevoegde suikers en geschatte lactose.
+
+Het model zoekt een oplossing die de opgegeven
+doelen zo dicht mogelijk benadert.
+
+Het resultaat wordt alleen getoond als alle doelen
+binnen de ingestelde toleranties liggen.
+
+Dit is nog geen gevalideerde professionele
+ijsreceptuurcalculator.
+*/
+
+const ingredienten = [
+    {
+        naam: "Volle melk",
+        suiker: 0,
+        vet: 0.035,
+        vvmb: 0.09,
+        droog: 0,
+        lactose: 0.048,
+        pod: 0,
+        pac: 0
+    },
+    {
+        naam: "Room (35%)",
+        suiker: 0,
+        vet: 0.35,
+        vvmb: 0.058,
+        droog: 0,
+        lactose: 0.03,
+        pod: 0,
+        pac: 0
+    },
+    {
+        naam: "Magere melkpoeder",
+        suiker: 0,
+        vet: 0.01,
+        vvmb: 0.94,
+        droog: 0,
+        lactose: 0.50,
+        pod: 0,
+        pac: 0
+    },
+    {
+        naam: "Suiker",
+        suiker: 1,
+        vet: 0,
+        vvmb: 0,
+        droog: 0,
+        lactose: 0,
+        pod: 1,
+        pac: 1
+    },
+    {
+        naam: "Dextrose",
+        suiker: 0.92,
+        vet: 0,
+        vvmb: 0,
+        droog: 0,
+        lactose: 0,
+        pod: 0.7,
+        pac: 1.9
+    },
+    {
+        naam: "Glucosepoeder",
+        suiker: 1,
+        vet: 0,
+        vvmb: 0,
+        droog: 0,
+        lactose: 0,
+        pod: 0.45,
+        pac: 0.9
+    },
+    {
+        naam: "Bindmiddel",
+        suiker: 0,
+        vet: 0,
+        vvmb: 0,
+        droog: 1,
+        lactose: 0,
+        pod: 0,
+        pac: 0
+    }
+];
+
+/*
+Een klein lineair vergelijkingenstelsel oplossen
+met Gauss-eliminatie.
+*/
+
+function losStelselOp(matrix, vector) {
+
+    let n = vector.length;
+
+    let A = matrix.map((rij, i) => [...rij, vector[i]]);
+
+    for (let i = 0; i < n; i++) {
+
+        let grootste = i;
+
+        for (let j = i + 1; j < n; j++) {
+            if (Math.abs(A[j][i]) > Math.abs(A[grootste][i])) {
+                grootste = j;
+            }
+        }
+
+        [A[i], A[grootste]] = [A[grootste], A[i]];
+
+        if (Math.abs(A[i][i]) < 1e-10) {
+            return null;
+        }
+
+        let deler = A[i][i];
+
+        for (let k = i; k <= n; k++) {
+            A[i][k] /= deler;
+        }
+
+        for (let j = 0; j < n; j++) {
+
+            if (j === i) continue;
+
+            let factor = A[j][i];
+
+            for (let k = i; k <= n; k++) {
+                A[j][k] -= factor * A[i][k];
+            }
+        }
+    }
+
+    return A.map(rij => rij[n]);
+}
+
+/*
+We zoeken een oplossing met niet-negatieve
+hoeveelheden.
+
+Daarvoor proberen we alle combinaties van
+actieve ingrediënten en kiezen de oplossing
+met de kleinste gewogen afwijking.
+*/
+
+function zoekOplossing(doelen) {
+
+    const variabelen = ingredienten.slice(0, 6);
+
+    const kenmerken = [
+        "totaal",
+        "suiker",
+        "vet",
+        "vvmb",
+        "pod",
+        "pac"
+    ];
+
+    const A = kenmerken.map(kenmerk =>
+        variabelen.map(ing => {
+
+            if (kenmerk === "totaal") return 1;
+
+            if (kenmerk === "pod") {
+                return ing.pod + ing.lactose * 0.16;
+            }
+
+            if (kenmerk === "pac") {
+                return ing.pac + ing.lactose;
+            }
+
+            return ing[kenmerk];
+        })
+    );
+
+    const b = [
+        995,
+        doelen.suiker,
+        doelen.vet,
+        doelen.vvmb,
+        doelen.pod,
+        doelen.pac
+    ];
+
+    // Weging voor de verschillende doelen.
+    const gewichten = [
+        1,
+        2,
+        2,
+        2,
+        2,
+        2
+    ];
+
+    let beste = null;
+    let besteFout = Infinity;
+
+    // 63 mogelijke niet-lege combinaties.
+    for (let masker = 1; masker < 64; masker++) {
+
+        let indices = [];
+
+        for (let i = 0; i < 6; i++) {
+            if (masker & (1 << i)) {
+                indices.push(i);
+            }
+        }
+
+        let m = indices.length;
+
+        let normaal = Array.from(
+            {length: m},
+            () => Array(m).fill(0)
+        );
+
+        let rechterkant = Array(m).fill(0);
+
+        for (let r = 0; r < A.length; r++) {
+
+            let w = gewichten[r];
+
+            for (let i = 0; i < m; i++) {
+
+                let ai = A[r][indices[i]];
+
+                rechterkant[i] += w * ai * b[r];
+
+                for (let j = 0; j < m; j++) {
+                    normaal[i][j] +=
+                        w * ai * A[r][indices[j]];
+                }
+            }
+        }
+
+        let oplossing = losStelselOp(
+            normaal,
+            rechterkant
+        );
+
+        if (!oplossing) continue;
+
+        if (oplossing.some(x => x < -0.000001)) {
+            continue;
+        }
+
+        let hoeveelheden = Array(6).fill(0);
+
+        indices.forEach((index, i) => {
+            hoeveelheden[index] = Math.max(0, oplossing[i]);
+        });
+
+        let fout = 0;
+
+        for (let r = 0; r < A.length; r++) {
+
+            let berekend = 0;
+
+            for (let i = 0; i < 6; i++) {
+                berekend += A[r][i] * hoeveelheden[i];
+            }
+
+            fout += gewichten[r] *
+                Math.pow(berekend - b[r], 2);
+        }
+
+        if (fout < besteFout) {
+            besteFout = fout;
+            beste = hoeveelheden;
+        }
+    }
+
+    return beste;
+}
+
+function berekenRecept() {
+
+    const lees = id =>
+        Number(document.getElementById(id).value);
+
+    const suiker = lees("suiker");
+    const vet = lees("vet");
+    const vvmb = lees("vvmb");
+    const droog = lees("droog");
+    const pod = lees("pod");
+    const pac = lees("pac");
+
+    const melding = document.getElementById("melding");
+    const resultaten = document.getElementById("resultaten");
+
+    const waarden = [suiker, vet, vvmb, droog, pod, pac];
+
+    // Controleer lege of ongeldige invoer.
+    const velden = [
+        "suiker", "vet", "vvmb", "droog", "pod", "pac"
+    ];
+
+    if (velden.some(id =>
+        document.getElementById(id).value.trim() === ""
+    ) || waarden.some(x => !Number.isFinite(x) || x < 0)) {
+
+        melding.className = "message error";
+        melding.textContent =
+            "Vul alle velden in met geldige positieve waarden.";
+
+        return;
+    }
+
+    if (suiker + vet + vvmb + droog > 100) {
+
+        melding.className = "message error";
+        melding.textContent =
+            "De percentages mogen samen niet boven 100% liggen.";
+
+        return;
+    }
+
+    if (Math.abs(droog - 0.5) > 0.001) {
+
+        melding.className = "message error";
+        melding.textContent =
+            "Met alleen 5 gram bindmiddel kan deze versie " +
+            "uitsluitend 0,5% overige droge stof bereiken.";
+
+        return;
+    }
+
+    const doelen = {
+        suiker: suiker * 10,
+        vet: vet * 10,
+        vvmb: vvmb * 10,
+        pod: pod,
+        pac: pac
+    };
+
+    const oplossing = zoekOplossing(doelen);
+
+    if (!oplossing) {
+
+        melding.className = "message error";
+        melding.textContent =
+            "Er werd geen bruikbare oplossing gevonden.";
+
+        return;
+    }
+
+    const hoeveelheden = [...oplossing, 5];
+
+    // Controleer de werkelijk berekende waarden.
+    let totaal = 0;
+    let berekendeSuiker = 0;
+    let berekendVet = 0;
+    let berekendVVMB = 0;
+    let berekendePOD = 0;
+    let berekendePAC = 0;
+
+    hoeveelheden.forEach((gram, i) => {
+
+        let ing = ingredienten[i];
+
+        totaal += gram;
+        berekendeSuiker += gram * ing.suiker;
+        berekendVet += gram * ing.vet;
+        berekendVVMB += gram * ing.vvmb;
+
+        berekendePOD += gram *
+            (ing.pod + ing.lactose * 0.16);
+
+        berekendePAC += gram *
+            (ing.pac + ing.lactose);
+    });
+
+    /*
+    Alleen tonen als de afwijkingen klein zijn.
+
+    Dit voorkomt dat een benaderende oplossing
+    ten onrechte als exact wordt gepresenteerd.
+    */
+
+    const geldig =
+        Math.abs(totaal - 1000) < 0.1 &&
+        Math.abs(berekendeSuiker - doelen.suiker) < 0.5 &&
+        Math.abs(berekendVet - doelen.vet) < 0.5 &&
+        Math.abs(berekendVVMB - doelen.vvmb) < 0.5 &&
+        Math.abs(berekendePOD - doelen.pod) < 0.5 &&
+        Math.abs(berekendePAC - doelen.pac) < 0.5;
+
+    if (!geldig) {
+
+        melding.className = "message error";
+        melding.textContent =
+            "Voor deze combinatie is geen recept gevonden " +
+            "dat alle doelen voldoende nauwkeurig haalt. " +
+            "Probeer andere percentages of POD/PAC-waarden.";
+
+        return;
+    }
+
+    // Resultaten tonen.
+    resultaten.innerHTML = "";
+
+    hoeveelheden.forEach((gram, i) => {
+
+        const rij = document.createElement("tr");
+
+        const naam = document.createElement("td");
+        naam.textContent = ingredienten[i].naam;
+
+        const hoeveelheid = document.createElement("td");
+        hoeveelheid.textContent =
+            gram.toFixed(2).replace(".", ",") + " g";
+
+        rij.appendChild(naam);
+        rij.appendChild(hoeveelheid);
+
+        resultaten.appendChild(rij);
+    });
+
+    const totaalRij = document.createElement("tr");
+
+    totaalRij.innerHTML =
+        "<td>TOTAAL</td><td>" +
+        totaal.toFixed(2).replace(".", ",") +
+        " g</td>";
+
+    resultaten.appendChild(totaalRij);
+
+    melding.className = "message success";
+    melding.textContent =
+        "Er is een wiskundige oplossing gevonden " +
+        "binnen de ingestelde toleranties. " +
+        "Controleer de receptuur met de lesgegevens.";
+}
+
+</script>
+
+</body>
+</html>
